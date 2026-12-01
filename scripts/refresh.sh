@@ -45,6 +45,7 @@ plugins() {
            starlight-llms-txt starlight-page-actions starlight-llm-actions \
            starlight-page-context-action starlight-dot-md starlight-md-txt \
            starlight-openapi starlight-links-validator starlight-package-managers \
+           starlight-codeblocks starlight-pydocs \
            starlight-mcp starlight-agentready starlight-contextual-menu \
            astro-og-canvas \
            @expressive-code/plugin-collapsible-sections @expressive-code/plugin-line-numbers; do

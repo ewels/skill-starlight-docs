@@ -72,6 +72,8 @@ Internal links use root-relative paths with trailing slashes (`/guides/getting-s
 
    The error names them as "invalid links pointing to custom pages which cannot be validated", which does not obviously mean "your plugin's pages".
 
+   `starlight-codeblocks` has the same problem with `#mention:` links and links to a block `id`, and exports `linksValidatorExclude` for it. Combine the two: `` exclude: [...linksValidatorExclude, `${base}/api/**`] ``.
+
 2. **A bare URL in prose is a link.** Markdown autolinks it, so a literal `http://localhost:4321/…` in a sentence gets validated and rejected as a local link. URLs the reader is meant to type belong in backticks, not bold.
 
 **Wire it to something that runs on pull requests.** The validator only executes during `astro build`, and plenty of repositories build their docs solely on deploy. If the only PR job that happens to build the site is an end-to-end suite, a broken link surfaces as a preview server that never starts — which reads as a flake, not a link error. A dedicated build job is a handful of lines and gives an unambiguous signal.
@@ -79,9 +81,11 @@ Internal links use root-relative paths with trailing slashes (`/guides/getting-s
 ## Things worth installing
 
 - `@expressive-code/plugin-collapsible-sections` and `@expressive-code/plugin-line-numbers` — see `references/expressive-code.md`.
-- Don't add `starlight-package-managers` (pre-Astro 7, last shipped January 2026). Hand-write `<Tabs syncKey="pkg">` instead.
-- `starlight-openapi` (HiDeoo) — generates documentation pages from OpenAPI/Swagger specs. The standard answer for API reference on a Starlight site.
-- `starlight-links-validator` (HiDeoo) — validates internal links at build. 0.25.3 supports Starlight 0.41 / Astro 7 and is Sätteri-aware; earlier versions were not, and Starlight's own repo skipped link checking for a while because of it.
+- `starlight-codeblocks` — focus, callouts, annotations, hidden lines, code tabs, fill-in placeholders, smart shell copy, runnable code and API auto-linking on top of Expressive Code. Worth it once pages explain code line by line or ask readers to edit or run it. Ships its own agent skill.
+- Don't add `starlight-package-managers` (pre-Astro 7, last shipped January 2026). Hand-write `<Tabs syncKey="pkg">` instead, or use `:::code-tabs` with `starlight-codeblocks`.
+- `starlight-openapi` (HiDeoo) — generates documentation pages from OpenAPI/Swagger specs. The standard answer for HTTP API reference on a Starlight site.
+- `starlight-pydocs` — generates Python API reference from the package source with Griffe, and serves its own `.md` and `llms.txt`. The answer for Python API reference. Ships its own agent skill.
+- `starlight-links-validator` (HiDeoo) — validates internal links at build. Current releases are Sätteri-aware and need Starlight ≥0.42; versions before 0.25 were not Sätteri-aware, and Starlight's own repo skipped link checking for a while because of it.
 - For machine readability (`starlight-llms-txt`, `starlight-page-actions`, MCP), see `references/llm-friendly.md` — including how to check whether a community plugin is still alive.
 - Pagefind search is built in and needs no setup; it indexes at build time, so search results won't reflect `astro dev` content.
 

@@ -141,7 +141,7 @@ So the buttons appear on every generated page and fetch a URL that 404s. The bui
 
 Two ways out, in preference order:
 
-- **Have the generating plugin serve `<path>.md` itself.** Then the two conventions meet and the buttons work with no coordination between the plugins — page-actions asks for `<pathname>.md` and something answers. If you maintain the plugin, this is the fix. If you don't, it is worth an issue, because every site using it has the same broken buttons.
+- **Have the generating plugin serve `<path>.md` itself.** Then the two conventions meet and the buttons work with no coordination between the plugins — page-actions asks for `<pathname>.md` and something answers. `starlight-pydocs` does this (and emits the `rel="alternate"` tag on its pages), so page-actions works on its generated pages out of the box. If you maintain the plugin, this is the fix. If you don't, it is worth an issue, because every site using it has the same broken buttons.
 - **Turn the buttons off for those pages.** `pageActions: false` in frontmatter disables them per page; the component reads `starlightRoute.entry.data.pageActions`. An injected route that builds its own frontmatter can set it. Otherwise write your own `PageTitle` override that renders the plugin's version only for paths that have a `.md`, and Starlight's default elsewhere — a site-level `components` entry wins over the plugin's.
 
 Check it the way you check the `llms.txt` gap: build, then fetch a generated page's path plus `.md` and confirm it is not a 404.
@@ -185,7 +185,7 @@ export default defineConfig({
 
 `starlight-llms-txt` builds its output from the `docs` content collection — the Markdown under `src/content/docs/`. **Pages contributed by a plugin as injected routes are invisible to it**, and they are not a corner case: `starlight-openapi`, `starlight-pydocs` and anything else that generates reference pages works that way. On a site whose API reference is generated, `llms-full.txt` silently contains the prose guides and none of the reference.
 
-There is no option that makes it crawl those routes. The bridge is `optionalLinks`, pointing at whatever the generating plugin publishes itself (several of them emit a per-package `llms.txt` of their own):
+There is no option that makes it crawl those routes. The bridge is `optionalLinks`, pointing at whatever the generating plugin publishes itself (several of them emit a per-package `llms.txt` of their own — `starlight-pydocs` serves one at `<base>/llms.txt` for each package):
 
 ```js
 starlightLlmsTxt({
@@ -264,7 +264,7 @@ Mitigations:
 Generating the files is the easy half. Make them findable:
 
 - **Link them from the docs.** A line in the site footer or on the docs index pointing at `/llms.txt` is the single highest-value step, and the one Astro's docs omitted.
-- **`<link rel="alternate" type="text/markdown">`** in the page head pointing at the `.md` variant, so a crawler on any page can find the source without guessing the URL scheme. **No plugin does this for you** — neither Starlight nor `starlight-page-actions` emits the tag, and a built site has zero occurrences of it until you add one. Use Starlight's `head` config, a `Head` component override, or route middleware. A plugin that owns injected routes should emit its own, through whatever head mechanism its route uses (`frontmatter.head` on `StarlightPage`, a layout prop in vanilla Astro), so that sites get it without configuring anything. Where both a plugin and the site emit tags, exclude one set or pages end up advertising twice.
+- **`<link rel="alternate" type="text/markdown">`** in the page head pointing at the `.md` variant, so a crawler on any page can find the source without guessing the URL scheme. **No plugin does this for hand-written pages** — neither Starlight nor `starlight-page-actions` emits the tag, and those pages have zero occurrences of it until you add one. Use Starlight's `head` config, a `Head` component override, or route middleware. A plugin that owns injected routes should emit its own, through whatever head mechanism its route uses (`frontmatter.head` on `StarlightPage`, a layout prop in vanilla Astro), so that sites get it without configuring anything. Where both a plugin and the site emit tags, exclude one set or pages end up advertising twice.
 - **`robots.txt`** — reference `/llms.txt` in a comment. **Only worth doing when the site is at an origin root**: a custom domain, or a GitHub user/organisation page. On a **GitHub project page** (`user.github.io/repo/`, the common Starlight deployment and the one that forces a `base` setting) it is inert — crawlers fetch `robots.txt` only from the origin root, so `public/robots.txt` builds to `/repo/robots.txt` and is never read. The pointer has to live in whatever repo owns the apex, which is usually somebody else's. Skip it rather than shipping a file that does nothing.
 - **HTTP `Link: <…>; rel="alternate"; type="text/markdown"` headers** are the same signal without the HTML, and are unavailable on any static host — GitHub Pages included. Where the deployment has no header control, the head tag is the entire discovery story, which raises how much the point above matters.
 - **Page action buttons are themselves discovery** — a visible button beats any convention, because the human copies the Markdown and pastes it wherever they like.
@@ -290,7 +290,7 @@ For a docs site starting from nothing, in priority order:
 1. `starlight-llms-txt` with `projectName`, `description`, and `customSets` — the latter is not optional on a multi-product site. Let this own `llms.txt`.
 2. `starlight-page-actions` for the copy/open buttons, letting it own the raw `.md` routes. Leave `baseUrl` unset so it doesn't write a competing `llms.txt`. Not `starlight-contextual-menu`, which is stale.
 3. A dedicated per-page Markdown plugin (`starlight-dot-md`) only if step 2's own route handling doesn't fit.
-4. A visible link to `/llms.txt`, and `rel="alternate"` head tags — which you write yourself, since no plugin emits them. On a plugin-generated section of the site, confirm the copy buttons and the `.md` routes actually reach those pages.
+4. A visible link to `/llms.txt`, and `rel="alternate"` head tags — which you write yourself for hand-written pages, since no plugin emits them there. On a plugin-generated section of the site, confirm the copy buttons and the `.md` routes actually reach those pages.
 5. `description` frontmatter on every page.
 
 Steps 1–3 are an afternoon. Step 4 is fifteen minutes and is what makes 1–3 matter. Step 5 is ongoing and is the one that decays.

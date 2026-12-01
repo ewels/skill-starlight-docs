@@ -19,6 +19,8 @@ Everything after the language identifier on an opening fence is the **meta strin
 
 Provided by `@expressive-code/plugin-text-markers` and `@expressive-code/plugin-frames`, both installed and enabled by default in Starlight. Collapsible sections and line numbers are opt-in plugins.
 
+On a site with `starlight-codeblocks`, everything here still works, but that plugin adds its own attributes and `[!code …]` comment directives, and fence-line ranges then skip lines that hold only directives. Its bundled skill is the reference for those; this file covers plain Expressive Code.
+
 ---
 
 ## Line markers

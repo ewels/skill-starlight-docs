@@ -1,6 +1,6 @@
 # starlight-docs
 
-A Claude Code skill for writing [Astro Starlight](https://starlight.astro.build/) docs on Astro 7 / Starlight 0.41+ / Sätteri, and for making a docs site readable by AI agents.
+A Claude Code skill for writing [Astro Starlight](https://starlight.astro.build/) docs on Astro 7 / Starlight 0.42+ / Sätteri, and for making a docs site readable by AI agents.
 
 ## Install
 

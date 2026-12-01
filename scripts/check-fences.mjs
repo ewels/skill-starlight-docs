@@ -33,6 +33,10 @@ const PLUGIN_ATTRS = [
   { re: /\bstartLineNumber=/, pkg: '@expressive-code/plugin-line-numbers' },
 ];
 
+/** starlight-codeblocks strips directive comments, and its fence-line ranges count only the lines left. */
+const DIRECTIVE_ONLY = /^\s*(?:\/\/|#|--|;|<!--|\/\*|\{\/\*)\s*\[!/;
+const TRAILING_DIRECTIVE = /\s*(?:\/\/|#|--|;|<!--|\/\*|\{\/\*)\s*\[!.*$/;
+
 const findings = [];
 const report = (level, file, line, message) => findings.push({ level, file, line, message });
 
@@ -86,7 +90,7 @@ function checkFile(file, plugins) {
     if (!open) continue;
     const [, indent, ticks, lang, meta] = open;
 
-    const body = [];
+    let body = [];
     let end = -1;
     for (let j = i + 1; j < lines.length; j++) {
       if (new RegExp(`^\\s{0,${indent.length}}${ticks}\\s*$`).test(lines[j])) {
@@ -94,6 +98,9 @@ function checkFile(file, plugins) {
         break;
       }
       body.push(lines[j]);
+    }
+    if (plugins.has('starlight-codeblocks')) {
+      body = body.filter((l) => !DIRECTIVE_ONLY.test(l)).map((l) => l.replace(TRAILING_DIRECTIVE, ''));
     }
     if (end === -1) continue; // unterminated; the build will complain
     i = end;
